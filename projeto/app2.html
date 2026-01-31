@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Criar seu tópico — Adicionar Compromisso</title>
+  <style>
+    :root{
+      --page-bg: #f3f6fb;
+      --phone-bg-top: #ffffff;
+      --phone-bg-bottom: #fffafc;
+      --blue: #1e7ef7;
+      --text: #0b1220;
+      --muted: #546173;
+      --danger: #ff4d4d;
+      --card-bg: #ffffff;
+      --card-border: #e6eef9;
+      --overlay-bg: rgba(11,18,32,0.5);
+      --modal-bg: #fff;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%; margin:0; font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial; background:var(--page-bg); color:var(--text); -webkit-font-smoothing:antialiased;}
+    .hidden{display:none!important;}
+
+    /* Phone mock */
+    .center-page{min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px;}
+    .phone{width: clamp(300px,36vw,420px); aspect-ratio:9/18; border-radius:28px; background:linear-gradient(180deg,var(--phone-bg-top) 0%,var(--phone-bg-bottom) 100%); box-shadow:0 18px 40px rgba(16,24,40,0.08); border:4px solid rgba(255,159,200,0.06); padding:clamp(18px,4.2vw,28px); display:flex; flex-direction:column; align-items:center; gap:clamp(12px,2.4vw,20px);}
+    .phone::before{content:""; width:clamp(80px,22%,120px); height:6px; background:linear-gradient(90deg, rgba(30,126,247,0.85), rgba(109,213,237,0.65)); border-radius:999px; margin-top:6px;}
+    .screen-inner{width:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:clamp(18px,3.8vw,28px); flex:1; padding-bottom:clamp(10px,2vw,18px); text-align:center;}
+    h1{margin:0; font-size:clamp(18px,3.6vw,24px); font-weight:700; color:var(--text);}
+    p.hint{margin:0; color:var(--muted); font-size:clamp(12px,2.2vw,13px); opacity:.95;}
+
+    .circle-btn{appearance:none;border:0;padding:0;background:var(--blue); width:20%;min-width:58px;max-width:84px;aspect-ratio:1;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 12px 28px rgba(30,126,247,0.22); cursor:pointer;transition:transform .12s ease;}
+    .circle-btn:hover{transform:translateY(-4px)}
+    .circle-btn svg{width:46%; height:46%; display:block;}
+
+    .phone-footer{width:100%; text-align:center; font-size:11px; color:rgba(11,18,32,0.42); padding-top:6px;}
+
+    /* Histórico */
+    .history-wrap{width:100%; margin-top:6px; text-align:left;}
+    .history-title{color:var(--blue); font-weight:800; font-size:1.05rem; margin:8px 0 6px 6px; letter-spacing:0.6px}
+    .history-grid{display:grid; grid-template-columns: repeat(auto-fill,minmax(160px,1fr)); gap:10px; padding:6px;}
+    .topic-card{background:var(--card-bg); border:1px solid var(--card-border); border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:10px; min-height:96px; position:relative; box-shadow:0 6px 16px rgba(17,24,40,0.04)}
+    .topic-desc{font-size:0.95rem; color:var(--text); word-break:break-word; flex:1}
+    .topic-meta{font-size:12px; color:var(--muted); margin-top:6px}
+    .topic-actions{display:flex; gap:8px; justify-content:flex-end; align-items:center}
+    .icon-btn{background:none;border:0;padding:6px;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+    .icon-btn svg{width:18px;height:18px;fill:var(--muted)}
+    .icon-btn:hover svg{fill:var(--blue)}
+    .icon-btn.del:hover svg{fill:var(--danger)}
+
+    /* Form styles (container) */
+    .form-wrap{min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px;}
+    .container{max-width:420px; width:100%; margin:0 auto; background:#fff; padding:38px 32px 32px 32px; border-radius:22px; box-shadow:0 8px 32px #2193b055;}
+    h2{text-align:center;color:#2193b0;font-size:2.3rem;margin-bottom:28px}
+    label{display:block;margin-top:22px;font-weight:600;color:#2193b0}
+    input, textarea, select{width:100%; padding:13px; margin-top:8px; border-radius:10px; border:1.5px solid #b3c6e0; background:#f8faff}
+    textarea{min-height:52px; resize:vertical;}
+    .date-row,.time-row{display:flex; gap:8px}
+    .field-error{color:var(--danger); font-size:13px; margin-top:6px; min-height:18px}
+
+    button.primary{display:block;margin:44px auto 0 auto;width:220px;padding:20px 0;background:linear-gradient(90deg,#2193b0 60%,#6dd5ed 100%); color:#fff;border:0;border-radius:14px; cursor:pointer}
+    button.primary:hover{transform:scale(1.02)}
+    #detalhesCompromisso{margin-top:28px}
+
+    /* Modal / Overlay */
+    .overlay { position:fixed; inset:0; background:var(--overlay-bg); display:flex; align-items:center; justify-content:center; z-index:9999; }
+    .modal { background:var(--modal-bg); border-radius:12px; padding:20px; width:clamp(300px, 82vw, 520px); box-shadow:0 12px 36px rgba(0,0,0,0.3); max-height:90vh; overflow:auto; }
+    .modal h3{margin:0 0 12px 0; color:var(--text)}
+    .modal p{margin:0 0 12px 0; color:var(--muted)}
+    .modal .actions{display:flex; gap:10px; justify-content:flex-end; margin-top:16px}
+    .btn{padding:10px 14px; border-radius:10px; border:0; cursor:pointer}
+    .btn.secondary{background:#eef3fb; color:var(--text)}
+    .btn.primary{background:var(--blue); color:#fff}
+    .btn.danger{background:var(--danger); color:#fff}
+    .modal .two-cols{display:flex; gap:10px; align-items:center}
+    .modal textarea{width:100%; min-height:100px; padding:10px; border:1px solid #dfeaf7; border-radius:8px}
+
+    @media (max-width:480px){ .history-grid{grid-template-columns:repeat(2,1fr)} }
+  </style>
+</head>
+<body>
+  <!-- Phone screen (inicial) -->
+  <main id="phoneScreen" class="center-page" aria-hidden="false">
+    <div class="phone" role="region" aria-label="Tela simulada">
+      <div class="screen-inner" role="main" aria-labelledby="titulo">
+        <h1 id="titulo">Criar seu tópico</h1>
+        <p class="hint" aria-hidden="true">Toque no botão para adicionar</p>
+
+        <button class="circle-btn" type="button" aria-label="Adicionar tópico" onclick="showForm()">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" role="img">
+            <line x1="12" y1="5" x2="12" y2="19" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" />
+            <line x1="5" y1="12" x2="19" y2="12" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" />
+          </svg>
+        </button>
+
+        <!-- Histórico -->
+        <div id="historyContainer" class="history-wrap hidden" aria-live="polite">
+          <div class="history-title">Histórico de Tópicos</div>
+          <div id="historyGrid" class="history-grid"></div>
+        </div>
+
+      </div>
+
+      <div class="phone-footer" aria-hidden="true">Tela simulada — design responsivo</div>
+    </div>
+  </main>
+
+  <!-- Form screen (adicionar compromisso) -->
+  <section id="formScreen" class="form-wrap hidden" aria-hidden="true">
+    <div class="container" id="formContainer" role="region" aria-label="Adicionar Compromisso">
+      <h2>Adicionar Compromisso</h2>
+
+      <label for="descricao">Descrição do compromisso:</label>
+      <textarea id="descricao" rows="2" placeholder="Ex: Pagar conta, reunião..." aria-required="true"></textarea>
+      <div id="descError" class="field-error" aria-live="polite"></div>
+
+      <label>Data do compromisso:</label>
+      <div style="display:flex; gap:8px;">
+        <select id="ano" style="flex:1" aria-required="true"></select>
+        <select id="mes" style="flex:1" aria-required="true"></select>
+        <select id="dia" style="flex:1" aria-required="true"></select>
+      </div>
+      <div id="dateError" class="field-error" aria-live="polite"></div>
+
+      <label>Hora:</label>
+      <div style="display:flex; gap:8px;">
+        <select id="hora" style="flex:1" aria-required="true"></select>
+        <span style="align-self:center;">:</span>
+        <select id="minuto" style="flex:1" aria-required="true"></select>
+      </div>
+      <div id="timeError" class="field-error" aria-live="polite"></div>
+
+      <label>Modo:</label>
+      <select id="modo" onchange="toggleSeguro()">
+        <option value="alerta">Alerta</option>
+        <option value="seguro">Seguro (dados sensíveis)</option>
+      </select>
+
+      <div id="seguroFields" class="hidden">
+        <label>Informações sensíveis (ex: CPF):</label>
+        <input type="text" id="infoSegura" placeholder="Digite aqui">
+      </div>
+
+      <button type="button" class="primary" onclick="salvarCompromisso()">Salvar</button>
+
+      <div id="mensagem" class="hidden" aria-live="polite"></div>
+      <div id="detalhesCompromisso" class="hidden" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- Modal overlay (reutilizável) -->
+  <div id="modalOverlay" class="overlay hidden" aria-hidden="true">
+    <div id="modalBox" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <!-- conteúdo inserido por JS -->
+    </div>
+  </div>
+<script>
+    /* localStorage helpers */
+    function getTopicos() { return JSON.parse(localStorage.getItem('topicos') || '[]'); }
+    function setTopicos(arr) { localStorage.setItem('topicos', JSON.stringify(arr)); }
+
+    /* Mostrar / esconder telas */
+    function showForm() {
+      document.getElementById('phoneScreen').classList.add('hidden');
+      const form = document.getElementById('formScreen');
+      form.classList.remove('hidden');
+      form.setAttribute('aria-hidden','false');
+      document.body.classList.add('form-open');
+      setTimeout(() => {
+        document.getElementById('descricao').value = '';
+        resetDateTimePlaceholders();
+        clearError('descError'); clearError('dateError'); clearError('timeError');
+        const info = document.getElementById('infoSegura'); if(info) info.value = '';
+        document.getElementById('descricao').focus();
+      }, 220);
+    }
+    function voltarTelaPrincipal() {
+      document.getElementById('formScreen').classList.add('hidden');
+      document.getElementById('phoneScreen').classList.remove('hidden');
+      document.getElementById('phoneScreen').setAttribute('aria-hidden','false');
+      document.body.classList.remove('form-open');
+      renderHistory();
+    }
+
+    /* data/time placeholders */
+    function resetDateTimePlaceholders(){
+      document.getElementById('ano').selectedIndex = 0;
+      document.getElementById('mes').selectedIndex = 0;
+      document.getElementById('dia').innerHTML = '<option value="" disabled selected>Dia</option>';
+      document.getElementById('hora').selectedIndex = 0;
+      document.getElementById('minuto').selectedIndex = 0;
+    }
+
+    /* Preenche selects */
+    function preencherCamposData(){
+      const ano = document.getElementById('ano'); ano.innerHTML='';
+      const phAno=document.createElement('option'); phAno.value=''; phAno.text='Ano'; phAno.disabled=true; phAno.selected=true; ano.appendChild(phAno);
+      for(let y=new Date().getFullYear(); y>=1920; y--){ const o=document.createElement('option'); o.value=y; o.text=y; ano.appendChild(o); }
+
+      const meses=['Mês','Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+      const mes = document.getElementById('mes'); mes.innerHTML='';
+      meses.forEach((m,i)=>{ const o=document.createElement('option'); o.value = i===0 ? '' : (i).toString().padStart(2,'0'); o.text=m; if(i===0){ o.disabled=true; o.selected=true } mes.appendChild(o); });
+
+      document.getElementById('dia').innerHTML = '<option value="" disabled selected>Dia</option>';
+
+      mes.addEventListener('change', atualizarDias);
+      ano.addEventListener('change', atualizarDias);
+
+      const hora = document.getElementById('hora'); hora.innerHTML='';
+      const phH=document.createElement('option'); phH.value=''; phH.text='Hora'; phH.disabled=true; phH.selected=true; hora.appendChild(phH);
+      for(let h=0; h<24; h++){ const o=document.createElement('option'); o.value=h.toString().padStart(2,'0'); o.text=o.value; hora.appendChild(o); }
+
+      const min = document.getElementById('minuto'); min.innerHTML='';
+      const phM=document.createElement('option'); phM.value=''; phM.text='Min'; phM.disabled=true; phM.selected=true; min.appendChild(phM);
+      for(let m=0; m<60; m++){ const o=document.createElement('option'); o.value=m.toString().padStart(2,'0'); o.text=o.value; min.appendChild(o); }
+
+      // focus events: if user focar data/hora sem descrição -> mostrar erro de descrição
+      ['ano','mes','dia','hora','minuto'].forEach(id=>{
+        const el = document.getElementById(id);
+        if(el) el.addEventListener('focus', () => {
+          if(!document.getElementById('descricao').value.trim()) showError('descError','Descrição é obrigatória.');
+        });
+      });
+    }
+
+    function atualizarDias(){
+      const ano = document.getElementById('ano').value;
+      const mes = document.getElementById('mes').value;
+      const dia = document.getElementById('dia');
+      dia.innerHTML = '<option value="" disabled selected>Dia</option>';
+      if(!ano || !mes) return;
+      const dias = new Date(parseInt(ano), parseInt(mes), 0).getDate();
+      for(let d=1; d<=dias; d++){ const o=document.createElement('option'); o.value = d.toString().padStart(2,'0'); o.text=d; dia.appendChild(o); }
+    }
+
+    /* Erros inline */
+    function showError(id,msg){ const el=document.getElementById(id); if(el) el.textContent=msg; }
+    function clearError(id){ const el=document.getElementById(id); if(el) el.textContent=''; }
+
+    // limpar erros ao digitar / selecionar
+    document.addEventListener('input', e=> { if(e.target && e.target.id==='descricao') { if(e.target.value.trim()) clearError('descError'); }});
+    document.addEventListener('change', e=> {
+      if(!e.target) return;
+      if(['ano','mes','dia'].includes(e.target.id)){
+        if(document.getElementById('ano').value && document.getElementById('mes').value && document.getElementById('dia').value) clearError('dateError');
+      }
+      if(['hora','minuto'].includes(e.target.id)){
+        if(document.getElementById('hora').value && document.getElementById('minuto').value) clearError('timeError');
+      }
+    });
+
+    /* Modal utilities */
+    function openModal(htmlContent) {
+      const overlay = document.getElementById('modalOverlay');
+      const box = document.getElementById('modalBox');
+      box.innerHTML = htmlContent;
+      overlay.classList.remove('hidden');
+      overlay.setAttribute('aria-hidden','false');
+    }
+    function closeModal() {
+      const overlay = document.getElementById('modalOverlay');
+      overlay.classList.add('hidden');
+      overlay.setAttribute('aria-hidden','true');
+      document.getElementById('modalBox').innerHTML = '';
+    }
+
+    /* Salvar tópico -> modal "Tópico criado" */
+    function salvarCompromisso(){
+      const descricao = document.getElementById('descricao').value.trim();
+      const ano = document.getElementById('ano').value;
+      const mes = document.getElementById('mes').value;
+      const dia = document.getElementById('dia').value;
+      const hora = document.getElementById('hora').value;
+      const minuto = document.getElementById('minuto').value;
+      const modo = document.getElementById('modo').value;
+
+      let ok = true;
+      if(!descricao){ showError('descError','Descrição é obrigatória.'); ok=false } else clearError('descError');
+      if(!ano || !mes || !dia){ showError('dateError','Data é obrigatória.'); ok=false } else clearError('dateError');
+      if(!hora || !minuto){ showError('timeError','Hora é obrigatória.'); ok=false } else clearError('timeError');
+
+      let infoSegura = '';
+      if(modo === 'seguro'){
+        infoSegura = document.getElementById('infoSegura').value.trim();
+        if(!infoSegura){ alert('Preencha as informações sensíveis.'); ok=false }
+        else infoSegura = btoa(infoSegura);
+      }
+
+      if(!ok) return;
+
+      const topicos = getTopicos();
+      const now = new Date().toISOString();
+      const data = `${ano}-${mes}-${dia}`;
+      const horaStr = `${hora}:${minuto}`;
+      const novo = { id: now, descricao, data, hora: horaStr, modo, infoSegura, visible: true, createdAt: now };
+      topicos.unshift(novo);
+      setTopicos(topicos);
+
+      // mostrar modal "Tópico criado"
+      const html = `
+        <h3 id="modalTitle">Tópico criado</h3>
+        <p>Seu tópico foi salvo com sucesso.</p>
+        <div class="actions">
+          <button class="btn primary" id="createdOk">OK</button>
+        </div>
+      `;
+      openModal(html);
+      document.getElementById('createdOk').addEventListener('click', () => {
+        closeModal();
+        voltarTelaPrincipal();
+      });
+    }
+
+    /* Render histórico */
+    function renderHistory(){
+      const arr = getTopicos();
+      const container = document.getElementById('historyContainer');
+      const grid = document.getElementById('historyGrid');
+      grid.innerHTML = '';
+      if(!arr || arr.length === 0){ container.classList.add('hidden'); return; }
+      container.classList.remove('hidden');
+
+      arr.forEach(item=>{
+        const card = document.createElement('div'); card.className = 'topic-card';
+        const descEl = document.createElement('div'); descEl.className = 'topic-desc';
+        descEl.textContent = item.visible ? item.descricao : obscuredText(item.descricao);
+        card.appendChild(descEl);
+
+        const meta = document.createElement('div'); meta.className = 'topic-meta';
+        meta.textContent = `${item.data} • ${item.hora}`;
+        card.appendChild(meta);
+
+        const actions = document.createElement('div'); actions.className = 'topic-actions';
+
+        const eyeBtn = document.createElement('button'); eyeBtn.className = 'icon-btn'; eyeBtn.title = 'Visualizar / Editar';
+        eyeBtn.innerHTML = eyeSvg();
+        eyeBtn.addEventListener('click', () => openEditModal(item.id));
+        actions.appendChild(eyeBtn);
+
+        const delBtn = document.createElement('button'); delBtn.className = 'icon-btn del'; delBtn.title = 'Apagar';
+        delBtn.innerHTML = trashSvg();
+        delBtn.addEventListener('click', () => openConfirmDelete(item.id));
+        actions.appendChild(delBtn);
+
+        card.appendChild(actions);
+        grid.appendChild(card);
+      });
+    }
+
+    function obscuredText(text){
+      if(!text) return '••••';
+      if(text.length <= 6) return '••••••';
+      const start = text.slice(0,2);
+      const end = text.slice(-2);
+      return `${start}••••${end}`;
+    }
+
+    function toggleVisibility(id){
+      const arr = getTopicos();
+      const idx = arr.findIndex(t=>t.id === id);
+      if(idx === -1) return;
+      arr[idx].visible = !arr[idx].visible;
+      setTopicos(arr);
+      renderHistory();
+    }
+
+    function deleteTopic(id){
+      const arr = getTopicos().filter(t=>t.id !== id);
+      setTopicos(arr);
+      renderHistory();
+    }
+
+    /* Edit / View modal */
+    function openEditModal(id){
+      const arr = getTopicos();
+      const item = arr.find(t => t.id === id);
+      if(!item) return;
+      const checked = item.visible ? 'checked' : '';
+      const html = `
+        <h3 id="modalTitle">Visualizar / Editar tópico</h3>
+        <p style="color:var(--muted); margin-bottom:8px">Edite a descrição e ajuste a visibilidade.</p>
+        <textarea id="editDesc">${escapeHtml(item.descricao)}</textarea>
+        <div style="margin-top:10px" class="two-cols">
+          <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="editVisible" ${checked}/> Mostrar na lista</label>
+        </div>
+        <div class="actions">
+          <button class="btn secondary" id="editCancel">Cancelar</button>
+          <button class="btn primary" id="editSave">Salvar</button>
+        </div>
+      `;
+      openModal(html);
+      document.getElementById('editCancel').addEventListener('click', closeModal);
+      document.getElementById('editSave').addEventListener('click', () => {
+        const newDesc = document.getElementById('editDesc').value.trim();
+        const vis = document.getElementById('editVisible').checked;
+        if(!newDesc){ alert('Descrição não pode ficar vazia.'); return; }
+        const idx = arr.findIndex(t => t.id === id);
+        if(idx === -1) { closeModal(); return; }
+        arr[idx].descricao = newDesc;
+        arr[idx].visible = vis;
+        setTopicos(arr);
+        closeModal();
+        renderHistory();
+      });
+    }
+
+    /* Confirm delete modal */
+    function openConfirmDelete(id){
+      const html = `
+        <h3 id="modalTitle">Você tem certeza disso?</h3>
+        <p style="color:var(--muted)">Esta ação removerá o tópico permanentemente.</p>
+        <div class="actions" style="justify-content:space-between;">
+          <div style="display:flex; gap:8px;">
+            <button class="btn secondary" id="cancelDelete">Cancelar</button>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn primary" id="confirmDelete">Tenho, sim</button>
+          </div>
+        </div>
+      `;
+      openModal(html);
+      document.getElementById('cancelDelete').addEventListener('click', closeModal);
+      document.getElementById('confirmDelete').addEventListener('click', () => {
+        closeModal();
+        performDelete(id);
+      });
+    }
+
+    function performDelete(id){
+      const arr = getTopicos().filter(t => t.id !== id);
+      setTopicos(arr);
+      // show "Tópico excluído" modal
+      const html = `
+        <h3 id="modalTitle">Tópico excluído</h3>
+        <p style="color:var(--muted)">O tópico foi removido.</p>
+        <div class="actions">
+          <button class="btn primary" id="deletedOk">OK</button>
+        </div>
+      `;
+      openModal(html);
+      document.getElementById('deletedOk').addEventListener('click', () => {
+        closeModal();
+        renderHistory();
+      });
+    }
+
+    /* SVG helpers */
+    function trashSvg(){ return '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M9 3h6l1 1h3v2H5V4h3l1-1zM6 7h12l-1 12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L6 7z" fill="currentColor"/></svg>'; }
+    function eyeSvg(){ return '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 5C7 5 2.73 8.11 1 12c1.73 3.89 6 7 11 7s9.27-3.11 11-7c-1.73-3.89-6-7-11-7zm0 12a5 5 0 1 1 0-10 5 5 0 0 1 0 10z" fill="currentColor"/></svg>'; }
+
+    /* Utility to escape HTML for textarea initial content */
+    function escapeHtml(str){
+      if(!str) return '';
+      return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+    /* inicialização */
+    document.addEventListener('DOMContentLoaded', () => {
+      preencherCamposData();
+      renderHistory();
+      const desc = document.getElementById('descricao');
+      if(desc) desc.addEventListener('input', ()=> { if(desc.value.trim()) clearError('descError'); });
+    });
+
+// expose functions for debug (optional)
+    window._topicos = { get: getTopicos, set: setTopicos };
+  </script>
+
+  
+  </script>
+</body>
+</html>

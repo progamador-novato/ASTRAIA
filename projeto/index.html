@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meu App</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  color:#fff;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh;
+  background:radial-gradient(circle at top left,#2a2d4e,#0f0f14);
+}
+.container{
+  width:100%;
+  max-width:380px;
+  padding:24px;
+  background:rgba(24,26,37,.95);
+  border-radius:16px;
+  overflow:hidden;
+}
+.screen{display:none;text-align:center}
+.screen.active{display:block}
+
+input,button{
+  width:100%;
+  padding:12px;
+  margin-bottom:12px;
+  border-radius:8px;
+  border:none;
+}
+input{background:#1e1f26;color:#fff}
+button{background:#5865f2;color:#fff;cursor:pointer}
+
+.tabs{display:flex;gap:10px;margin-bottom:10px}
+.tabs button{flex:1;background:#2b2d36}
+
+.link{
+  color:#5865f2;
+  font-size:13px;
+  cursor:pointer;
+  display:block;
+  margin-top:6px;
+}
+
+.error{
+  color:#ff4d4d;
+  font-size:13px;
+  margin-bottom:8px;
+  text-align:left;
+}
+
+.back{
+  background:none;
+  color:#aaa;
+  font-size:13px;
+  margin-bottom:14px;
+}
+
+/* LOADING */
+.loader{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:50px 0;
+}
+.dots{
+  display:flex;
+  gap:8px;
+  margin-top:10px;
+}
+.dots span{
+  width:10px;
+  height:10px;
+  background:#fff;
+  border-radius:50%;
+  animation:jump 1.2s infinite;
+}
+.dots span:nth-child(2){animation-delay:.2s}
+.dots span:nth-child(3){animation-delay:.4s}
+
+@keyframes jump{
+  0%,80%,100%{transform:translateY(0);opacity:.4}
+  40%{transform:translateY(-8px);opacity:1}
+}
+
+/* SUCCESS */
+.success-wrap{
+  position:relative;
+  width:160px;
+  height:160px;
+  margin:30px auto;
+}
+.success-circle{
+  width:120px;
+  height:120px;
+  border-radius:50%;
+  background:linear-gradient(to bottom,#2ecc71,#eafff3);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:60px;
+  color:#fff;
+  position:absolute;
+  top:20px;
+  left:20px;
+  animation:zoom 2s infinite ease-in-out;
+  z-index:2;
+}
+.wave{
+  position:absolute;
+  top:50%;
+  left:50%;
+  width:120px;
+  height:120px;
+  border-radius:50%;
+  border:2px solid rgba(46,204,113,.6);
+  transform:translate(-50%,-50%);
+  animation:wave 3s infinite;
+}
+.wave:nth-child(1){animation-delay:0s}
+.wave:nth-child(2){animation-delay:1s}
+.wave:nth-child(3){animation-delay:2s}
+
+@keyframes zoom{
+  0%,100%{transform:scale(1)}
+  50%{transform:scale(1.08)}
+}
+@keyframes wave{
+  0%{transform:translate(-50%,-50%) scale(1);opacity:.6}
+  100%{transform:translate(-50%,-50%) scale(1.6);opacity:0}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<!-- LOGIN -->
+<div class="screen active" id="login">
+  <h2>Entrar</h2>
+  <label for="loginUser">E-mail ou telefone</label>
+  <input id="loginUser" placeholder="E-mail ou telefone" tabindex="1" autocomplete="username">
+  <label for="loginPass">Senha</label>
+  <div style="position:relative;">
+    <input id="loginPass" type="password" placeholder="Senha" tabindex="2" autocomplete="current-password">
+    <button type="button" id="toggleLoginPass" class="eye-btn" style="position:absolute;right:8px;top:8px;width:32px;height:32px;padding:0;background:none;border:none;" onclick="togglePassword('loginPass', this)">
+      <span class="eye-icon">{svg-eye}</span>
+    </button>
+  </div>
+  <div class="error" id="loginError"></div>
+  <button type="button" onclick="login()" tabindex="3">Entrar</button>
+  <span class="link" onclick="go('method')" tabindex="4">Criar conta</span>
+</div>
+
+<!-- MÉTODO -->
+<div class="screen" id="method">
+  <h2>Telefone ou E-mail</h2>
+  <div class="tabs">
+    <button onclick="selectMethod('phone')">Telefone</button>
+    <button onclick="selectMethod('email')">E-mail</button>
+  </div>
+  <label for="contactInput">Contato</label>
+  <input id="contactInput" tabindex="5">
+  <div class="error" id="methodError"></div>
+  <button type="button" onclick="nextMethod()" tabindex="6">Próximo</button>
+  <span class="link" onclick="go('login')" tabindex="7">Já tem uma conta? Clique aqui.</span>
+</div>
+
+<!-- CONTA -->
+<div class="screen" id="account">
+  <button class="back" onclick="go('method')">← Voltar</button>
+  <h2>Criar conta</h2>
+  <label for="newUser">Nome de usuário</label>
+  <input id="newUser" placeholder="Nome de usuário" tabindex="8" autocomplete="username">
+  <label for="newPass">Senha</label>
+  <div style="position:relative;">
+    <input id="newPass" type="password" placeholder="Senha" oninput="checkPasswordStrength()" tabindex="9" autocomplete="new-password">
+    <button type="button" id="togglePass" class="eye-btn" style="position:absolute;right:8px;top:8px;width:32px;height:32px;padding:0;background:none;border:none;" onclick="togglePassword('newPass', this)">
+      <span class="eye-icon">{svg-eye}</span>
+    </button>
+  </div>
+  <div id="passStrength" style="font-size:12px;margin-bottom:6px;text-align:left;"></div>
+  <label for="confirmPass">Confirmar senha</label>
+  <input id="confirmPass" type="password" placeholder="Confirmar senha" tabindex="10" autocomplete="new-password">
+  <div class="error" id="accountError"></div>
+  <button type="button" onclick="nextAccount()" tabindex="11">Próximo</button>
+</div>
+
+<!-- IDADE -->
+<div class="screen" id="age">
+  <button class="back" onclick="go('account')">← Voltar</button>
+  <div class="age-card">
+    <div class="age-icon">
+      <svg viewBox="0 0 24 24" width="38" height="38" fill="#5865f2"><rect x="3" y="4" width="18" height="18" rx="5" fill="#23243a"/><rect x="7" y="10" width="10" height="7" rx="2" fill="#5865f2"/><rect x="3" y="8" width="18" height="2" fill="#393a50"/><rect x="7" y="2" width="2" height="4" rx="1" fill="#5865f2"/><rect x="15" y="2" width="2" height="4" rx="1" fill="#5865f2"/></svg>
+    </div>
+    <h2 style="margin-bottom:8px;">Informe sua data de nascimento</h2>
+    <p class="age-desc">Selecione o ano, mês e dia do seu nascimento.</p>
+    <div class="error" id="ageError"></div>
+    <div class="age-input-wrap" style="display:flex;gap:8px;justify-content:center;">
+      <select id="birthYear" tabindex="12" class="age-select"></select>
+      <select id="birthMonth" tabindex="13" class="age-select"></select>
+      <select id="birthDay" tabindex="14" class="age-select"></select>
+    </div>
+    <button type="button" onclick="finalCreate()" tabindex="15" class="age-btn">Criar conta</button>
+  </div>
+</div>
+
+<style>
+.age-select {
+  padding: 10px 8px;
+  border-radius: 8px;
+  border: 1.5px solid #393a50;
+  background: #1e1f26;
+  color: #fff;
+  font-size: 15px;
+  outline: none;
+  min-width: 70px;
+  transition: border 0.2s;
+}
+.age-select:focus {
+  border: 1.5px solid #5865f2;
+}
+</style>
+
+<style>
+.age-card {
+  background: #23243a;
+  border-radius: 14px;
+  padding: 28px 18px 22px 18px;
+  box-shadow: 0 2px 16px 0 #0002;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0 auto 12px auto;
+  max-width: 320px;
+}
+.age-icon {
+  background: #191a2a;
+  border-radius: 50%;
+  padding: 12px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.age-desc {
+  color: #b3b6d4;
+  font-size: 14px;
+  margin-bottom: 18px;
+  margin-top: 0;
+  text-align: center;
+}
+.age-input-wrap {
+  width: 100%;
+  margin-bottom: 18px;
+}
+.age-input[type="date"] {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1.5px solid #393a50;
+  background: #1e1f26;
+  color: #fff;
+  font-size: 16px;
+  outline: none;
+  transition: border 0.2s;
+}
+.age-input[type="date"]:focus {
+  border: 1.5px solid #5865f2;
+}
+.age-btn {
+  width: 100%;
+  background: linear-gradient(90deg,#5865f2 60%,#4752c4 100%);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 1px 4px 0 #0001;
+  transition: background 0.2s;
+}
+.age-btn:hover {
+  background: linear-gradient(90deg,#4752c4 0%,#5865f2 100%);
+}
+</style>
+
+<!-- LOADING -->
+<div class="screen" id="loading">
+  <div class="loader">
+    <div>Carregando...</div>
+    <div class="dots">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+</div>
+
+<!-- SUCCESS -->
+<div class="screen" id="success">
+  <div class="success-wrap">
+    <div class="wave"></div>
+    <div class="wave"></div>
+    <div class="wave"></div>
+    <div class="success-circle">✔</div>
+  </div>
+  <!-- redireciona para app2.html -->
+  <button type="button" onclick="enterApp()">Entrar na sua conta</button>
+</div>
+
+</div>
+
+<style>
+.eye-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.eye-icon svg {
+  width: 22px;
+  height: 22px;
+  fill: #aaa;
+  transition: fill 0.2s;
+}
+.eye-btn:active .eye-icon svg,
+.eye-btn:focus .eye-icon svg {
+  fill: #5865f2;
+}
+</style>
+<script>
+let selectedMethod = "";
+
+// Preencher selects de ano, mês e dia
+document.addEventListener('DOMContentLoaded', () => {
+  const yearSelect = document.getElementById('birthYear');
+  const monthSelect = document.getElementById('birthMonth');
+  const daySelect = document.getElementById('birthDay');
+  if (yearSelect && monthSelect && daySelect) {
+    const currentYear = new Date().getFullYear();
+    for (let y = currentYear; y >= 1900; y--) {
+      const opt = document.createElement('option');
+      opt.value = y;
+      opt.textContent = y;
+      yearSelect.appendChild(opt);
+    }
+    const meses = [
+      { nome: 'Janeiro', valor: '01' },
+      { nome: 'Fevereiro', valor: '02' },
+      { nome: 'Março', valor: '03' },
+      { nome: 'Abril', valor: '04' },
+      { nome: 'Maio', valor: '05' },
+      { nome: 'Junho', valor: '06' },
+      { nome: 'Julho', valor: '07' },
+      { nome: 'Agosto', valor: '08' },
+      { nome: 'Setembro', valor: '09' },
+      { nome: 'Outubro', valor: '10' },
+      { nome: 'Novembro', valor: '11' },
+      { nome: 'Dezembro', valor: '12' }
+    ];
+    meses.forEach((m, i) => {
+      const opt = document.createElement('option');
+      opt.value = m.valor;
+      opt.textContent = m.nome;
+      monthSelect.appendChild(opt);
+    });
+    function updateDays() {
+      const year = parseInt(yearSelect.value);
+      const month = parseInt(monthSelect.value);
+      let days = 31;
+      if ([4,6,9,11].includes(month)) days = 30;
+      else if (month === 2) {
+        days = (year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0)) ? 29 : 28;
+      }
+      daySelect.innerHTML = '';
+      for (let d = 1; d <= days; d++) {
+        const opt = document.createElement('option');
+        opt.value = d.toString().padStart(2,'0');
+        opt.textContent = d.toString().padStart(2,'0');
+        daySelect.appendChild(opt);
+      }
+    }
+    yearSelect.addEventListener('change', updateDays);
+    monthSelect.addEventListener('change', updateDays);
+    updateDays();
+  }
+});
+let tempContact = "";
+
+const phoneRegex = /^\d{2} \d{5}-\d{4}$/;
+const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function go(id) {
+  // Limpa campos e erros ao trocar de tela
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  setTimeout(() => {
+    if (id === "login") {
+      loginUser.value = loginPass.value = "";
+      loginError.textContent = "";
+      loginUser.focus();
+    }
+    if (id === "method") {
+      contactInput.value = "";
+      methodError.textContent = "";
+      document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+      selectedMethod = "";
+      contactInput.placeholder = "";
+      contactInput.focus();
+    }
+    if (id === "account") {
+      newUser.value = newPass.value = confirmPass.value = "";
+      passStrength.textContent = "";
+      accountError.textContent = "";
+      const toggleBtn = document.getElementById('togglePass');
+      const icon = toggleBtn.querySelector('.eye-icon');
+      if (icon) icon.innerHTML = svgEye;
+      newPass.type = confirmPass.type = "password";
+      newUser.focus();
+    }
+    if (id === "age") {
+      // nothing to do
+    }
+  }, 50);
+}
+
+function selectMethod(type) {
+  selectedMethod = type;
+  contactInput.placeholder = type === "phone" ? "00 00000-0000" : "E-mail";
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tabs button')[type==="phone"?0:1].classList.add('active');
+}
+
+function nextMethod() {
+  methodError.textContent = "";
+  tempContact = contactInput.value.trim();
+  if (!selectedMethod) {
+    methodError.textContent = "Selecione Telefone ou E-mail.";
+    return;
+  }
+  if (!tempContact) {
+    methodError.textContent = "Preencha o campo acima!";
+    return;
+  }
+  if (selectedMethod === "phone" && !phoneRegex.test(tempContact)) {
+    methodError.textContent = "Digite no formato: 00 00000-0000";
+    return;
+  }
+  if (selectedMethod === "email" && !emailRegex.test(tempContact)) {
+    methodError.textContent = "E-mail inválido";
+    return;
+  }
+  go("account");
+}
+
+function nextAccount() {
+  accountError.textContent = "";
+  if (!newUser.value.trim() || !newPass.value || !confirmPass.value) {
+    accountError.textContent = "Preencha todos os campos.";
+    return;
+  }
+  if (newPass.value.length < 6) {
+    accountError.textContent = "A senha deve ter pelo menos 6 caracteres.";
+    return;
+  }
+  if (newPass.value !== confirmPass.value) {
+    accountError.textContent = "As senhas não coincidem.";
+    return;
+  }
+  go("age");
+}
+
+function finalCreate() {
+  ageError.textContent = "";
+  const year = document.getElementById('birthYear')?.value;
+  const month = document.getElementById('birthMonth')?.value;
+  const day = document.getElementById('birthDay')?.value;
+  if (!year || !month || !day) {
+    ageError.textContent = "Informe sua data de nascimento.";
+    return;
+  }
+  const birth = `${year}-${month}-${day}`;
+  let accounts = JSON.parse(localStorage.getItem("accounts")) || [];
+  if (accounts.find(a => a.contact === tempContact)) {
+    ageError.textContent = "Conta já existe.";
+    return;
+  }
+  accounts.push({ contact: tempContact, user: newUser.value, pass: newPass.value, birth });
+  localStorage.setItem("accounts", JSON.stringify(accounts));
+  go("loading");
+  setTimeout(() => go("success"), 2000);
+}
+
+function login() {
+  loginError.textContent = "";
+  const user = loginUser.value.trim();
+  const pass = loginPass.value;
+  if (!user || !pass) {
+    loginError.textContent = "Preencha todos os campos.";
+    return;
+  }
+  let accounts = JSON.parse(localStorage.getItem("accounts")) || [];
+  let found = accounts.find(a => a.contact === user);
+  if (!found) {
+    loginError.textContent = "Conta inexistente.";
+    return;
+  }
+  if (found.pass !== pass) {
+    loginError.textContent = "Senha ou número errado.";
+    return;
+  }
+  go("loading");
+  setTimeout(() => go("success"), 2000);
+}
+
+function checkPasswordStrength() {
+  const val = newPass.value;
+  let msg = "";
+  if (!val) msg = "";
+  else if (val.length < 6) msg = "Fraca";
+  else if (/^(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*]).{8,}$/.test(val)) msg = "Forte";
+  else msg = "Média";
+  passStrength.textContent = msg ? `Força da senha: ${msg}` : "";
+  passStrength.style.color = msg === "Forte" ? "#2ecc71" : msg === "Média" ? "#f1c40f" : "#ff4d4d";
+}
+
+// SVGs para olho aberto e fechado
+const svgEye = '<svg viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12zm11 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg>';
+const svgEyeOff = '<svg viewBox="0 0 24 24"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-11-7-11-7a21.77 21.77 0 0 1 5.06-5.94M1 1l22 22" stroke="#aaa" stroke-width="2" fill="none"/><path d="M9.53 9.53A3 3 0 0 0 12 15a3 3 0 0 0 2.47-5.47"/></svg>';
+
+function togglePassword(inputId, btn) {
+  const input = document.getElementById(inputId);
+  const icon = btn.querySelector('.eye-icon');
+  if (input.type === "password") {
+    input.type = "text";
+    icon.innerHTML = svgEye; // Olho aberto ao mostrar a senha
+  } else {
+    input.type = "password";
+    icon.innerHTML = svgEyeOff; // Olho fechado ao ocultar a senha
+  }
+}
+
+// Função para entrar no app (redirecionar para app2.html)
+function enterApp() {
+  // redireciona para app2.html no mesmo diretório
+  window.location.href = './app2.html';
+  // se preferir abrir em nova aba: window.open('./app2.html', '_blank');
+}
+
+// Inicializa ícones SVG ao carregar
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.eye-icon').forEach(el => {
+    el.innerHTML = svgEye;
+  });
+  const toggleBtn = document.getElementById('togglePass');
+  if (toggleBtn) {
+    const icon = toggleBtn.querySelector('.eye-icon');
+    if (icon) icon.innerHTML = svgEye;
+  }
+});
+</script>
+
+</body>
+</html>
